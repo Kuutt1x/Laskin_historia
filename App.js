@@ -1,20 +1,41 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+
+import React, { useState } from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { StatusBar } from "expo-status-bar";
+import Calculator from "./components/Calculator";
+import History from "./components/History";
+
+const Stack = createNativeStackNavigator();
 
 export default function App() {
+  const [history, setHistory] = useState([]);
+
+  const addHistory = (text) => {
+    setHistory((prev) => [
+      { id: String(Date.now() + Math.random()), text },
+      ...prev,
+    ]);
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Calculator">
+          {(props) => (
+            <Calculator
+              {...props}
+              addHistory={addHistory}
+            />
+          )}
+        </Stack.Screen>
+
+        <Stack.Screen name="History">
+          {() => <History history={history} />}
+        </Stack.Screen>
+      </Stack.Navigator>
+
       <StatusBar style="auto" />
-    </View>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
